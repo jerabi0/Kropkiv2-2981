@@ -87,14 +87,17 @@ function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; 
   if (!ctx) return null;
   ctx.scale(scale, scale);
   const center = radius;
-  const gradient = ctx.createRadialGradient(center, center, 0, center, center, radius);
-  gradient.addColorStop(0, color);
-  gradient.addColorStop(0.24, color + "99");
-  gradient.addColorStop(1, color + "00");
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  ctx.arc(center, center, radius, 0, Math.PI * 2);
-  ctx.fill();
+  // Les pétales gardent leur silhouette : le halo circulaire est réservé aux particules lumineuses.
+  if (kind !== "petal" && kind !== "pollen") {
+    const gradient = ctx.createRadialGradient(center, center, 0, center, center, radius);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(0.24, color + "99");
+    gradient.addColorStop(1, color + "00");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(center, center, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   if (kind === "petal") {
     ctx.fillStyle = color;
@@ -549,9 +552,14 @@ export function TerrainAmbience({ terrain, enabled }: { terrain: number; enabled
       lastFrame = time;
       for (const p of particles) {
         p.phase += p.spin * delta;
-        if (p.kind === "leaf" || p.kind === "petal" || p.kind === "dust" || p.kind === "pollen") p.vx += Math.sin(time * 0.00045 + p.phase) * (p.kind === "pollen" ? 0.003 : 0.006) * delta;
-        if (p.kind === "firefly" || p.kind === "bubble" || p.kind === "spore") p.vx += Math.sin(time * 0.0007 + p.phase) * 0.004 * delta;
-        p.x += p.vx * delta;
+        const foliageSway = p.kind === "leaf" || p.kind === "petal" || p.kind === "dust" || p.kind === "pollen"
+          ? Math.sin(time * 0.00045 + p.phase) * (p.kind === "pollen" ? 0.003 : 0.006)
+          : 0;
+        const gentleDrift = p.kind === "firefly" || p.kind === "bubble" || p.kind === "spore"
+          ? Math.sin(time * 0.0007 + p.phase) * 0.004
+          : 0;
+        // Les oscillations modifient le déplacement, pas la vitesse de base : aucune accélération cumulative.
+        p.x += (p.vx + foliageSway + gentleDrift) * delta;
         p.y += p.vy * delta;
         if (p.x < -18) p.x = width + 12;
         if (p.x > width + 18) p.x = -12;
