@@ -92,6 +92,7 @@ export function arenaSound(capture: boolean, element: number, liberated: boolean
   const intervals = SEAL_INTERVALS[sealStyle] ?? SEAL_INTERVALS[0];
   const impact = Math.max(0, Math.min(impactCount, 12));
   const major = capture && impact >= 5;
+  const decisive = capture && impact >= 10;
   const moveWaves = ["sine", "triangle", "sine", "square", "sawtooth"] as const;
   const moveBase = root * (0.85 + element * 0.04);
   const notes = capture
@@ -114,7 +115,7 @@ export function arenaSound(capture: boolean, element: number, liberated: boolean
     );
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(
-      capture ? (major ? 0.062 : liberated ? 0.04 : 0.05) : index === 0 ? 0.022 : 0.008,
+      capture ? (decisive ? 0.074 : major ? 0.062 : liberated ? 0.04 : 0.05) : index === 0 ? 0.022 : 0.008,
       time + 0.01,
     );
     gain.gain.exponentialRampToValueAtTime(0.0001, time + (capture ? 0.22 : index === 0 ? 0.14 : 0.18));
@@ -137,5 +138,20 @@ export function arenaSound(capture: boolean, element: number, liberated: boolean
     impactGain.connect(audio.destination);
     impactTone.start(now);
     impactTone.stop(now + 0.38);
+  }
+
+  if (decisive) {
+    const resonance = audio.createOscillator();
+    const resonanceGain = audio.createGain();
+    resonance.type = "triangle";
+    resonance.frequency.setValueAtTime(Math.max(55, root * 0.5), now + 0.04);
+    resonance.frequency.exponentialRampToValueAtTime(Math.max(42, root * 0.25), now + 0.48);
+    resonanceGain.gain.setValueAtTime(0.0001, now + 0.04);
+    resonanceGain.gain.exponentialRampToValueAtTime(0.045, now + 0.09);
+    resonanceGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+    resonance.connect(resonanceGain);
+    resonanceGain.connect(audio.destination);
+    resonance.start(now + 0.04);
+    resonance.stop(now + 0.54);
   }
 }

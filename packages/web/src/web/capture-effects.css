@@ -200,3 +200,48 @@
     animation: none !important;
   }
 }
+
+
+/* Fermeture progressive du périmètre : le trait lumineux suit la frontière réelle. */
+.arena-boundary-closing .arena-seal-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: arena-boundary-close 760ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes arena-boundary-close {
+  0% { stroke-dashoffset: 1; opacity: .25; }
+  72% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: .88; }
+}
+
+/* Les points changent d'état en séquence : désagrégation ou retour lumineux. */
+.game-board .capture-point-dissolve {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: capture-point-break 640ms cubic-bezier(.16,.78,.25,1) both;
+}
+.game-board .capture-point-reclaim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: capture-point-return 760ms cubic-bezier(.16,.78,.25,1) both;
+}
+@keyframes capture-point-break {
+  0% { opacity: 1; transform: scale(1); }
+  32% { opacity: .95; transform: scale(1.3); }
+  100% { opacity: .48; transform: scale(.58); }
+}
+@keyframes capture-point-return {
+  0% { opacity: .35; transform: scale(.45); }
+  55% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-boundary-closing .arena-seal-edge,
+  .game-board .capture-point-dissolve,
+  .game-board .capture-point-reclaim {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+}

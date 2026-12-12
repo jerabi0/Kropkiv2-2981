@@ -8,6 +8,14 @@ import { EFFECT_COLORS, SEAL_STYLES, TERRAINS, TERRAIN_COLORS, useArenaSettings 
 import { arenaSound, startArenaAmbience, stopArenaAmbience, unlockArenaAudio } from "../lib/arena-audio";
 import type { Feedback } from "../lib/game-feedback";
 type Event = { id: string; x: number; y: number; player: number; feedback: Feedback | null };
+
+export function sampleCaptureCells(cells: number[], limit = 24): number[] {
+  const count = Math.max(0, Math.floor(limit));
+  if (count === 0 || cells.length === 0) return [];
+  if (cells.length <= count) return cells;
+  if (count === 1) return [cells[Math.floor((cells.length - 1) / 2)]!];
+  return Array.from({ length: count }, (_, i) => cells[Math.round((i * (cells.length - 1)) / (count - 1))]!);
+}
 function Seal({ style }: { style: number }) {
   const rays = Array.from({ length: 12 }, (_, i) => i * 30);
   if (style === 0)
@@ -236,6 +244,7 @@ export function ArenaBoard({
   const w = (props.game.w - 1) * 32 + 52,
     h = (props.game.h - 1) * 32 + 52;
   const cells = event?.feedback ? [...event.feedback.captured, ...event.feedback.liberated] : [];
+  const burstCells = sampleCaptureCells(cells);
   const center = cells.length
     ? cells.reduce(
         (a, i) => [
@@ -296,7 +305,7 @@ export function ArenaBoard({
         {event && s.effects && active && (
           <svg
             key={"fx-" + event.id}
-            className={`arena-fx element-${s.element}`}
+            className={`arena-fx element-${s.element} ${cells.length >= 10 ? "capture-size-large" : cells.length >= 5 ? "capture-size-medium" : "capture-size-small"}`}
             viewBox={`0 0 ${w} ${h}`}
             aria-hidden="true"
           >
@@ -346,7 +355,7 @@ export function ArenaBoard({
                 {props.game.zones
                   .filter((z) => event.feedback?.zones.includes(`${z.player}:${z.cells.join(",")}`))
                   .map((z, i) => (
-                    <g key={i} className={`arena-boundary seal-style-${s.sealStyle}`}>
+                    <g key={i} className={`arena-boundary arena-boundary-closing seal-style-${s.sealStyle}`}>
                       {z.edges.map(([x, y, nx, ny], j) => (
                         <line
                           key={j}
@@ -364,6 +373,35 @@ export function ArenaBoard({
                       <SealTreatment edges={z.edges} style={s.sealStyle} />
                     </g>
                   ))}
+                {burstCells.map((cell, cellIndex) => {
+                  const x = 26 + (cell % props.game.w) * 32;
+                  const y = 26 + Math.floor(cell / props.game.w) * 32;
+                  const liberated = event.feedback?.liberated.includes(cell) ?? false;
+                  const tint = liberated ? "#f6c85f" : event.player === 1 ? "#54dfff" : "#ff7181";
+                  return (
+                    <g
+                      key={`capture-burst-${cell}`}
+                      className={`arena-capture-burst${liberated ? " is-liberated" : ""}`}
+                      transform={`translate(${x} ${y})`}
+                      style={{ color: tint, animationDelay: `${Math.min(cellIndex, 24) * 24}ms` }}
+                    >
+                      <circle className="arena-capture-burst-ring" r="5" />
+                      {Array.from({ length: 8 }, (_, particle) => {
+                        const angle = (particle * Math.PI) / 4;
+                        const inner = 8 + (particle % 2) * 2;
+                        const outer = inner + 8 + (particle % 3) * 3;
+                        return (
+                          <path
+                            key={particle}
+                            className="arena-capture-particle"
+                            d={`M${Math.cos(angle) * inner} ${Math.sin(angle) * inner}L${Math.cos(angle) * outer} ${Math.sin(angle) * outer}`}
+                            style={{ animationDelay: `${particle * 18}ms` }}
+                          />
+                        );
+                      })}
+                    </g>
+                  );
+                })}
                 <g
                   transform={`translate(${center[0]} ${center[1]}) scale(${Math.min(radius, Math.min(w, h) * 0.3) / 60})`}
                 >
