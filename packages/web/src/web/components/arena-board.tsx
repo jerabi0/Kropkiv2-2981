@@ -386,7 +386,7 @@ export function ArenaBoard({
                             key={particle}
                             className="arena-capture-particle"
                             d={`M${Math.cos(angle) * inner} ${Math.sin(angle) * inner}L${Math.cos(angle) * outer} ${Math.sin(angle) * outer}`}
-                            style={{ animationDelay: `${Math.min(cellIndex, 24) * 24 + particle * 18}ms` }}
+                            style={{ animationDelay: `${particle * 18}ms` }}
                           />
                         );
                       })}
