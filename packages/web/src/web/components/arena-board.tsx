@@ -364,6 +364,35 @@ export function ArenaBoard({
                       <SealTreatment edges={z.edges} style={s.sealStyle} />
                     </g>
                   ))}
+                {cells.map((cell, cellIndex) => {
+                  const x = 26 + (cell % props.game.w) * 32;
+                  const y = 26 + Math.floor(cell / props.game.w) * 32;
+                  const liberated = event.feedback?.liberated.includes(cell) ?? false;
+                  const tint = liberated ? "#f6c85f" : event.player === 1 ? "#54dfff" : "#ff7181";
+                  return (
+                    <g
+                      key={`capture-burst-${cell}`}
+                      className={`arena-capture-burst${liberated ? " is-liberated" : ""}`}
+                      transform={`translate(${x} ${y})`}
+                      style={{ color: tint, animationDelay: `${Math.min(cellIndex, 24) * 24}ms` }}
+                    >
+                      <circle className="arena-capture-burst-ring" r="5" />
+                      {Array.from({ length: 8 }, (_, particle) => {
+                        const angle = (particle * Math.PI) / 4;
+                        const inner = 8 + (particle % 2) * 2;
+                        const outer = inner + 8 + (particle % 3) * 3;
+                        return (
+                          <path
+                            key={particle}
+                            className="arena-capture-particle"
+                            d={`M${Math.cos(angle) * inner} ${Math.sin(angle) * inner}L${Math.cos(angle) * outer} ${Math.sin(angle) * outer}`}
+                            style={{ animationDelay: `${Math.min(cellIndex, 24) * 24 + particle * 18}ms` }}
+                          />
+                        );
+                      })}
+                    </g>
+                  );
+                })}
                 <g
                   transform={`translate(${center[0]} ${center[1]}) scale(${Math.min(radius, Math.min(w, h) * 0.3) / 60})`}
                 >
