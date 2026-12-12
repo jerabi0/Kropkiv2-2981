@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, session } from "electron";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createManagedDeepLinks } from "@runablehq/managed-auth/desktop/main";
@@ -69,6 +69,11 @@ app.on("activate", () => {
 if (app.requestSingleInstanceLock()) {
   app.on("second-instance", (_event, argv) => deepLinks.handleArgv(argv));
   app.whenReady().then(() => {
+    session.defaultSession.setPermissionRequestHandler(
+      (_webContents, _permission, callback) => callback(false),
+    );
+    session.defaultSession.setPermissionCheckHandler(() => false);
+
     createWindow();
     deepLinks.handleArgv(process.argv);
   });
