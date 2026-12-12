@@ -1,35 +1,53 @@
 import { ipcRenderer, contextBridge } from "electron";
 import { createManagedAuthBridge } from "@runablehq/managed-auth/desktop/preload";
 
-// window.managedAuth — { openExternal, onDeepLink, getRedirectTarget }, backed by
-// the IPC surface createManagedDeepLinks registers in main.ts. Managed sign-in
-// reads this key; keep it (`bun run lint` enforces the import).
+const DEV_ORIGIN = "http://localhost:4200";
+const trustedOrigin = location.origin === DEV_ORIGIN ? DEV_ORIGIN : __KROPKI_SITE_ORIGIN__;
+
+function assertTrustedOrigin() {
+  if (location.origin !== trustedOrigin) {
+    throw new Error("Preload access rejected: page origin is not trusted.");
+  }
+}
+
+assertTrustedOrigin();
+
 const managedAuth = createManagedAuthBridge();
-contextBridge.exposeInMainWorld("managedAuth", managedAuth);
+
+function invoke(channel: string, ...args: unknown[]) {
+  assertTrustedOrigin();
+  return ipcRenderer.invoke(channel, ...args);
+}
+
+contextBridge.exposeInMainWorld("managedAuth", {
+  openExternal: (url: string) => {
+    assertTrustedOrigin();
+    return managedAuth.openExternal(url);
+  },
+  onDeepLink: (callback: (url: string) => void) => {
+    assertTrustedOrigin();
+    return managedAuth.onDeepLink(callback);
+  },
+  getRedirectTarget: managedAuth.getRedirectTarget,
+});
 
 contextBridge.exposeInMainWorld("electronAPI", {
   platform: process.platform,
-
-  // Dialog
-  showOpenDialog: (opts: Electron.OpenDialogOptions) => ipcRenderer.invoke("dialog:open", opts),
-  showSaveDialog: (opts: Electron.SaveDialogOptions) => ipcRenderer.invoke("dialog:save", opts),
-
-  // File system
-  readFile: (path: string) => ipcRenderer.invoke("fs:read", path),
-  writeFile: (path: string, data: string) => ipcRenderer.invoke("fs:write", path, data),
-
-  // Shell — opens in the user's default browser, http(s) only (enforced in the main process)
-  openExternal: managedAuth.openExternal,
-
-  // Notifications
+  showOpenDialog: (opts: Electron.OpenDialogOptions) => invoke("dialog:open", opts),
+  showSaveDialog: (opts: Electron.SaveDialogOptions) => invoke("dialog:save", opts),
+  readFile: (filePath: string) => invoke("fs:read", filePath),
+  writeFile: (filePath: string, data: string) => invoke("fs:write", filePath, data),
+  openExternal: (url: string) => {
+    assertTrustedOrigin();
+    return managedAuth.openExternal(url);
+  },
   showNotification: (title: string, body: string) =>
-    ipcRenderer.invoke("notification:show", title, body),
-
-  // Window controls
-  minimize: () => ipcRenderer.invoke("window:minimize"),
-  maximize: () => ipcRenderer.invoke("window:maximize"),
-  close: () => ipcRenderer.invoke("window:close"),
-
-  // OS deep links on the app's runable-<APPLICATION_ID> scheme (same stream managed auth uses)
-  onDeepLink: managedAuth.onDeepLink,
+    invoke("notification:show", title, body),
+  minimize: () => invoke("window:minimize"),
+  maximize: () => invoke("window:maximize"),
+  close: () => invoke("window:close"),
+  onDeepLink: (callback: (url: string) => void) => {
+    assertTrustedOrigin();
+    return managedAuth.onDeepLink(callback);
+  },
 });
