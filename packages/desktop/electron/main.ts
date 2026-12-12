@@ -70,11 +70,12 @@ if (app.requestSingleInstanceLock()) {
   app.on("second-instance", (_event, argv) => deepLinks.handleArgv(argv));
   app.whenReady().then(() => {
     const isTrustedClipboardRequest = (
-      webContents: Electron.WebContents,
+      webContents: Electron.WebContents | null,
       permission: string,
       requestingUrl: string,
     ) =>
       permission === "clipboard-sanitized-write" &&
+      webContents !== null &&
       isAllowedSiteUrl(webContents.getURL()) &&
       isAllowedSiteUrl(requestingUrl);
 
