@@ -69,10 +69,34 @@ app.on("activate", () => {
 if (app.requestSingleInstanceLock()) {
   app.on("second-instance", (_event, argv) => deepLinks.handleArgv(argv));
   app.whenReady().then(() => {
+    const isTrustedClipboardRequest = (
+      webContents: Electron.WebContents,
+      permission: string,
+      requestingUrl: string,
+    ) =>
+      permission === "clipboard-sanitized-write" &&
+      isAllowedSiteUrl(webContents.getURL()) &&
+      isAllowedSiteUrl(requestingUrl);
+
     session.defaultSession.setPermissionRequestHandler(
-      (_webContents, _permission, callback) => callback(false),
+      (webContents, permission, callback, details) => {
+        callback(
+          isTrustedClipboardRequest(
+            webContents,
+            permission,
+            details.requestingUrl,
+          ),
+        );
+      },
     );
-    session.defaultSession.setPermissionCheckHandler(() => false);
+    session.defaultSession.setPermissionCheckHandler(
+      (webContents, permission, requestingOrigin) =>
+        isTrustedClipboardRequest(
+          webContents,
+          permission,
+          requestingOrigin,
+        ),
+    );
 
     createWindow();
     deepLinks.handleArgv(process.argv);
