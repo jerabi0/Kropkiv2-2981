@@ -48,7 +48,7 @@ function makeParticle(scene: TerrainScene, index: number, width: number, height:
   const size = (1.1 + random(index * 13 + 9) * 3.1) * depth;
   let vx = (random(index * 13 + 10) - 0.5) * scene.speed * depth;
   let vy = (random(index * 13 + 11) - 0.5) * scene.speed * depth;
-  if (["ember", "firefly", "mote", "petal", "snow", "spore"].includes(kind)) vy = scene.speed * depth * (kind === "ember" || kind === "mote" || kind === "spore" ? -1 : 1);
+  if (["ember", "firefly", "mote", "petal", "pollen", "snow", "spore"].includes(kind)) vy = scene.speed * depth * (kind === "ember" || kind === "mote" || kind === "spore" || kind === "pollen" ? -0.55 : 1);
   if (kind === "rain") {
     vx = scene.speed * depth * 0.6;
     vy = scene.speed * depth * 3.4;
@@ -281,6 +281,27 @@ function drawScenery(ctx: CanvasRenderingContext2D, terrain: number, width: numb
     curve([.02, .74, .08, .7, .12, .75, .2, .73], "#4d8750", 2.2);
     curve([.8, .82, .85, .76, .91, .8, .98, .73], "#5b9651", 2.4);
     curve([.04, .94, .11, .88, .16, .94, .22, .9], "#4e8b4c", 2);
+    // Fragments d'arcade et colonnes brisées, toujours rejetés sur les côtés.
+    polygon([[.015, .48], [.035, .43], [.12, .43], [.145, .48], [.145, .55], [.12, .58], [.035, .57]], "#536957");
+    polygon([[.035, .48], [.12, .48], [.12, .55], [.035, .55]], "#829078");
+    polygon([[.025, .43], [.05, .39], [.13, .39], [.15, .43], [.13, .46], [.05, .46]], "#a1a68a");
+    polygon([[.855, .51], [.88, .46], [.965, .46], [.99, .51], [.99, .58], [.965, .6], [.88, .58]], "#4b6251");
+    polygon([[.88, .51], [.965, .51], [.965, .57], [.88, .57]], "#78866f");
+    polygon([[.85, .46], [.875, .42], [.955, .42], [.98, .46], [.955, .49], [.875, .49]], "#9ba58a");
+    // Troncs sombres et couronnes en facettes dans les coins supérieurs.
+    polygon([[0, 0], [.055, 0], [.095, .28], [.075, .34], [.045, .2]], "#263b2d");
+    polygon([[.91, 0], [.965, 0], [.94, .2], [.91, .34], [.89, .27]], "#263b2d");
+    polygon([[0, .02], [.08, .04], [.16, .15], [.1, .12], [.04, .18]], "#36583b");
+    polygon([[1, .03], [.92, .04], [.84, .15], [.9, .12], [.96, .18]], "#36583b");
+    polygon([[.01, .18], [.07, .12], [.13, .2], [.1, .2], [.16, .29], [.08, .25]], "#4c7044");
+    polygon([[.99, .18], [.93, .12], [.87, .2], [.9, .2], [.84, .29], [.92, .25]], "#4c7044");
+    // Mousses en petites facettes sur les pierres.
+    for (let i = 0; i < 24; i++) {
+      const side = i % 2 === 0;
+      const x = (side ? .035 : .84) + random(i + 514) * .12;
+      const y = .72 + random(i + 614) * .23;
+      polygon([[x, y], [x + .012, y - .008], [x + .025, y + .002], [x + .018, y + .012]], i % 3 ? "#6f9b55" : "#9bbd68");
+    }
     // Petites fleurs en bouquets périphériques.
     for (let i = 0; i < 14; i++) {
       const x = (i < 7 ? .025 : .82) + random(i + 214) * .14;
@@ -361,9 +382,25 @@ function drawAnimatedScenery(ctx: CanvasRenderingContext2D, terrain: number, wid
     glow(.08, .76, .11, `rgba(255,209,124,${.1 + Math.sin(time * .001) * .025})`);
     glow(.92, .75, .11, `rgba(255,209,124,${.08 + Math.sin(time * .001 + 1) * .02})`);
   } else if (terrain === 14) {
-    const sway = Math.sin(time * .00045) * .008;
-    curve([.025, .26, .07 + sway, .18, .13, .2, .2, .28], "#8ebd6a88", 1.4);
-    curve([.98, .3, .91 - sway, .2, .86, .22, .8, .31], "#a5c77b77", 1.4);
+    const sway = Math.sin(time * .00045) * .012;
+    // Lianes souples qui ondulent au-dessus des ruines.
+    curve([.025, .26, .07 + sway, .18, .13, .2, .2, .28], "#8ebd6a99", 1.7);
+    curve([.98, .3, .91 - sway, .2, .86, .22, .8, .31], "#a5c77b88", 1.7);
+    curve([.02, .39, .08 - sway, .34, .13, .36, .18, .42], "#6e9b58aa", 1.2);
+    curve([.98, .4, .92 + sway, .34, .87, .36, .82, .43], "#6e9b58aa", 1.2);
+    // Rayons de lumière filtrés par la canopée : aplats translucides, sans flou.
+    ctx.globalAlpha = .035 + (Math.sin(time * .00032) + 1) * .012;
+    ctx.fillStyle = "#e5edb4";
+    for (const [x, shift] of [[.07, sway], [.93, -sway]] as const) {
+      ctx.beginPath();
+      ctx.moveTo((x - .035) * width, 0);
+      ctx.lineTo((x + .015 + shift) * width, 0);
+      ctx.lineTo((x + .22 + shift) * width, height * .72);
+      ctx.lineTo((x + .13) * width, height * .72);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Reflets de pollen qui pulsent près des fleurs, sans halo coûteux.
     ctx.globalAlpha = .18 + (Math.sin(time * .0011) + 1) * .07;
     ctx.fillStyle = "#f4e6a0";
     for (const [x, y] of [[.09, .61], [.9, .57], [.16, .88], [.84, .86]]) {
@@ -378,7 +415,7 @@ function drawAnimatedScenery(ctx: CanvasRenderingContext2D, terrain: number, wid
 function drawParticle(ctx: CanvasRenderingContext2D, p: Particle, time: number) {
   const glow = 0.5 + Math.sin(time * 0.0012 + p.phase) * 0.25;
   ctx.save();
-  ctx.globalAlpha = p.alpha * (p.kind === "firefly" || p.kind === "star" || p.kind === "mote" ? glow + 0.2 : 1);
+  ctx.globalAlpha = p.alpha * (p.kind === "firefly" || p.kind === "star" || p.kind === "mote" || p.kind === "pollen" ? glow + 0.2 : 1);
 
   if ((p.kind === "petal" || p.kind === "pollen") && p.sprite) {
     ctx.translate(p.x, p.y);
@@ -512,7 +549,7 @@ export function TerrainAmbience({ terrain, enabled }: { terrain: number; enabled
       lastFrame = time;
       for (const p of particles) {
         p.phase += p.spin * delta;
-        if (p.kind === "leaf" || p.kind === "petal" || p.kind === "dust") p.vx += Math.sin(time * 0.00045 + p.phase) * 0.006 * delta;
+        if (p.kind === "leaf" || p.kind === "petal" || p.kind === "dust" || p.kind === "pollen") p.vx += Math.sin(time * 0.00045 + p.phase) * (p.kind === "pollen" ? 0.003 : 0.006) * delta;
         if (p.kind === "firefly" || p.kind === "bubble" || p.kind === "spore") p.vx += Math.sin(time * 0.0007 + p.phase) * 0.004 * delta;
         p.x += p.vx * delta;
         p.y += p.vy * delta;
