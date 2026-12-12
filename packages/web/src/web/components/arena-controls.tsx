@@ -41,7 +41,7 @@ export function ArenaControls() {
       <div className="arena-controls-body">
         <p>Choisis une ambiance. Les effets visuels ne changent jamais les règles de Kropki.</p>
         <div className="terrain-presets" aria-label="Ambiances rapides">
-          <span>AMBiance</span>
+          <span>AMBIANCE</span>
           {([
             ["Sakura", 12, "🌸"],
             ["Cosmos", 10, "✦"],
