@@ -1,8 +1,9 @@
 import { ipcRenderer, contextBridge } from "electron";
 import { createManagedAuthBridge } from "@runablehq/managed-auth/desktop/preload";
 
-const DEV_ORIGIN = "http://localhost:4200";
-const trustedOrigin = location.origin === DEV_ORIGIN ? DEV_ORIGIN : __KROPKI_SITE_ORIGIN__;
+const trustedOrigin = __KROPKI_IS_DEV__
+  ? "http://localhost:4200"
+  : __KROPKI_SITE_ORIGIN__;
 
 function assertTrustedOrigin() {
   if (location.origin !== trustedOrigin) {
@@ -33,10 +34,6 @@ contextBridge.exposeInMainWorld("managedAuth", {
 
 contextBridge.exposeInMainWorld("electronAPI", {
   platform: process.platform,
-  showOpenDialog: (opts: Electron.OpenDialogOptions) => invoke("dialog:open", opts),
-  showSaveDialog: (opts: Electron.SaveDialogOptions) => invoke("dialog:save", opts),
-  readFile: (filePath: string) => invoke("fs:read", filePath),
-  writeFile: (filePath: string, data: string) => invoke("fs:write", filePath, data),
   openExternal: (url: string) => {
     assertTrustedOrigin();
     return managedAuth.openExternal(url);
