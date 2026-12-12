@@ -185,7 +185,7 @@ export function GameBoard({
                     opacity={captured(game, i) ? 0.48 : 1}
                     stroke={p === 1 ? "#b9f4ff" : "#ffd0ca"}
                     strokeWidth=".55"
-                    className={changed ? "changed-point" : "spherical-point"}
+                    className={changed ? `changed-point${capturedIndex >= 0 ? " capture-point-dissolve" : liberatedIndex >= 0 ? " capture-point-reclaim" : ""}` : "spherical-point"}
                   />
                   {!captured(game, i) && <circle cx={cx - 2.1} cy={cy - 2.4} r="1.65" fill="#fff" opacity=".78" pointerEvents="none" />}
                   {captured(game, i) && (
