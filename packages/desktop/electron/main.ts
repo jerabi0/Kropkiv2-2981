@@ -4,17 +4,20 @@ import { fileURLToPath } from "node:url";
 import { createManagedDeepLinks } from "@runablehq/managed-auth/desktop/main";
 import { registerIpcHandlers } from "./ipc";
 
-// Fully editable Electron main process — own the window, lifecycle, menus, tray,
-// and IPC (starter handlers in ./ipc.ts). One platform call is enforced by
-// `bun run lint`: createManagedDeepLinks. It registers the app's
-// runable-<APPLICATION_ID> deep-link protocol, forwards deep links to the
-// renderer, and backs managed sign-in (skills/app/references/desktop.md).
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const isDev = !app.isPackaged;
-const WEB_DEV_URL = process.env.WEBSITE_URL ?? "http://localhost:4200";
-const WEB_DIST = path.join(__dirname, "../web-dist");
+const WEB_DEV_URL = "http://localhost:4200";
+const SITE_URL = isDev ? WEB_DEV_URL : __KROPKI_SITE_ORIGIN__;
+const SITE_ORIGIN = new URL(SITE_URL).origin;
+
+function isAllowedSiteUrl(value: string) {
+  try {
+    return new URL(value).origin === SITE_ORIGIN;
+  } catch {
+    return false;
+  }
+}
 
 let win: BrowserWindow | null = null;
 const getWindow = () => win;
@@ -35,14 +38,20 @@ function createWindow() {
     },
   });
 
-  if (isDev) {
-    win.loadURL(WEB_DEV_URL);
-  } else {
-    win.loadFile(path.join(WEB_DIST, "index.html"));
-  }
+  win.webContents.on("will-navigate", (event, url) => {
+    if (!isAllowedSiteUrl(url)) event.preventDefault();
+  });
+  win.webContents.on("will-redirect", (event, url) => {
+    if (!isAllowedSiteUrl(url)) event.preventDefault();
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => ({
+    action: isAllowedSiteUrl(url) ? "allow" : "deny",
+  }));
+
+  void win.loadURL(SITE_URL);
 }
 
-registerIpcHandlers(getWindow);
+registerIpcHandlers(getWindow, SITE_ORIGIN);
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
@@ -57,8 +66,6 @@ app.on("activate", () => {
   }
 });
 
-// Windows/Linux deliver deep links as argv — of a second instance while the app
-// is running, of this instance on cold start. Keep one instance and forward both.
 if (app.requestSingleInstanceLock()) {
   app.on("second-instance", (_event, argv) => deepLinks.handleArgv(argv));
   app.whenReady().then(() => {
