@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-type ParticleKind = "bubble" | "dust" | "ember" | "firefly" | "leaf" | "meteor" | "mote" | "petal" | "pollen" | "rain" | "snow" | "spark" | "spore" | "star";
+type ParticleKind = "bubble" | "dust" | "ember" | "firefly" | "leaf" | "meteor" | "mote" | "petal" | "pollen" | "rain" | "snow" | "spark" | "spore" | "star" | "blossom";
 type TerrainScene = { kinds: ParticleKind[]; colors: string[]; count: number; speed: number };
 type Particle = {
   kind: ParticleKind;
@@ -33,7 +33,7 @@ const SCENES: TerrainScene[] = [
   { kinds: ["meteor", "ember"], colors: ["#ff6847", "#ffc06b", "#ffedbc"], count: 23, speed: 0.5 },
   { kinds: ["petal"], colors: ["#ffc6dc", "#ff8fb5", "#ffe2ed"], count: 25, speed: 0.3 },
   { kinds: ["dust", "mote"], colors: ["#e7bd7b", "#f2d7a0", "#c28e57"], count: 23, speed: 0.32 },
-  { kinds: ["petal", "pollen", "firefly", "leaf"], colors: ["#a9d879", "#d5ed9a", "#a78bd8", "#f2d76f", "#f4f0df"], count: 26, speed: 0.24 },
+  { kinds: ["blossom", "pollen", "firefly", "leaf"], colors: ["#a9d879", "#d5ed9a", "#a78bd8", "#f2d76f", "#f4f0df"], count: 26, speed: 0.24 },
 ];
 
 function random(seed: number) {
@@ -48,7 +48,7 @@ function makeParticle(scene: TerrainScene, index: number, width: number, height:
   const size = (1.1 + random(index * 13 + 9) * 3.1) * depth;
   let vx = (random(index * 13 + 10) - 0.5) * scene.speed * depth;
   let vy = (random(index * 13 + 11) - 0.5) * scene.speed * depth;
-  if (["ember", "firefly", "mote", "petal", "pollen", "snow", "spore"].includes(kind)) vy = scene.speed * depth * (kind === "ember" || kind === "mote" || kind === "spore" || kind === "pollen" ? -0.55 : 1);
+  if (["ember", "firefly", "mote", "petal", "pollen", "snow", "spore", "blossom"].includes(kind)) vy = scene.speed * depth * (kind === "ember" || kind === "mote" || kind === "spore" ? -1 : kind === "pollen" ? -0.55 : 1);
   if (kind === "rain") {
     vx = scene.speed * depth * 0.6;
     vy = scene.speed * depth * 3.4;
@@ -76,9 +76,9 @@ function makeParticle(scene: TerrainScene, index: number, width: number, height:
 
 function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; radius: number } | null {
   const { kind, color, size } = particle;
-  if (!["ember", "firefly", "mote", "snow", "spore", "star", "petal", "pollen"].includes(kind)) return null;
+  if (!["ember", "firefly", "mote", "snow", "spore", "star", "blossom", "pollen"].includes(kind)) return null;
 
-  const radius = kind === "snow" ? size * 1.8 + 5 : kind === "star" ? size * 3 : size * (kind === "firefly" ? 5 : kind === "spore" ? 3.5 : kind === "petal" ? 2.8 : kind === "pollen" ? 2.4 : 3);
+  const radius = kind === "snow" ? size * 1.8 + 5 : kind === "star" ? size * 3 : size * (kind === "firefly" ? 5 : kind === "spore" ? 3.5 : kind === "blossom" ? 2.8 : kind === "pollen" ? 2.4 : 3);
   const scale = 2;
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(radius * 2 * scale);
@@ -87,8 +87,8 @@ function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; 
   if (!ctx) return null;
   ctx.scale(scale, scale);
   const center = radius;
-  // Les pétales gardent leur silhouette : le halo circulaire est réservé aux particules lumineuses.
-  if (kind !== "petal" && kind !== "pollen") {
+  // Les fleurs du terrain 14 et le pollen gardent leur silhouette, sans halo circulaire.
+  if (kind !== "blossom" && kind !== "pollen") {
     const gradient = ctx.createRadialGradient(center, center, 0, center, center, radius);
     gradient.addColorStop(0, color);
     gradient.addColorStop(0.24, color + "99");
@@ -99,7 +99,7 @@ function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; 
     ctx.fill();
   }
 
-  if (kind === "petal") {
+  if (kind === "blossom") {
     ctx.fillStyle = color;
     for (let i = 0; i < 5; i++) {
       ctx.save();
@@ -420,7 +420,7 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle, time: number) 
   ctx.save();
   ctx.globalAlpha = p.alpha * (p.kind === "firefly" || p.kind === "star" || p.kind === "mote" || p.kind === "pollen" ? glow + 0.2 : 1);
 
-  if ((p.kind === "petal" || p.kind === "pollen") && p.sprite) {
+  if ((p.kind === "blossom" || p.kind === "pollen") && p.sprite) {
     ctx.translate(p.x, p.y);
     ctx.rotate(p.phase + time * p.spin);
     ctx.drawImage(p.sprite, -p.spriteRadius, -p.spriteRadius, p.spriteRadius * 2, p.spriteRadius * 2);
@@ -552,14 +552,12 @@ export function TerrainAmbience({ terrain, enabled }: { terrain: number; enabled
       lastFrame = time;
       for (const p of particles) {
         p.phase += p.spin * delta;
-        const foliageSway = p.kind === "leaf" || p.kind === "petal" || p.kind === "dust" || p.kind === "pollen"
-          ? Math.sin(time * 0.00045 + p.phase) * (p.kind === "pollen" ? 0.003 : 0.006)
-          : 0;
-        const gentleDrift = p.kind === "firefly" || p.kind === "bubble" || p.kind === "spore"
-          ? Math.sin(time * 0.0007 + p.phase) * 0.004
-          : 0;
-        // Les oscillations modifient le déplacement, pas la vitesse de base : aucune accélération cumulative.
-        p.x += (p.vx + foliageSway + gentleDrift) * delta;
+        if (p.kind === "leaf" || p.kind === "petal" || p.kind === "dust" || p.kind === "blossom")
+          p.vx += Math.sin(time * 0.00045 + p.phase) * 0.006 * delta;
+        if (p.kind === "firefly" || p.kind === "bubble" || p.kind === "spore")
+          p.vx += Math.sin(time * 0.0007 + p.phase) * 0.004 * delta;
+        if (p.kind === "pollen") p.vx += Math.sin(time * 0.00045 + p.phase) * 0.003 * delta;
+        p.x += p.vx * delta;
         p.y += p.vy * delta;
         if (p.x < -18) p.x = width + 12;
         if (p.x > width + 18) p.x = -12;
