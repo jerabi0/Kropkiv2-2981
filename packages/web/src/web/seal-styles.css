@@ -399,8 +399,6 @@
 .arena-capture-burst {
   color: #54dfff;
   pointer-events: none;
-  transform-box: view-box;
-  transform-origin: center;
   animation: arena-capture-burst-in 520ms cubic-bezier(.16,.78,.25,1) both;
 }
 .arena-capture-burst.is-liberated { color: #f6c85f; }
