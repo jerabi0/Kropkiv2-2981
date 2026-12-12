@@ -346,7 +346,7 @@ export function ArenaBoard({
                 {props.game.zones
                   .filter((z) => event.feedback?.zones.includes(`${z.player}:${z.cells.join(",")}`))
                   .map((z, i) => (
-                    <g key={i} className={`arena-boundary seal-style-${s.sealStyle}`}>
+                    <g key={i} className={`arena-boundary arena-boundary-closing seal-style-${s.sealStyle}`}>
                       {z.edges.map(([x, y, nx, ny], j) => (
                         <line
                           key={j}
