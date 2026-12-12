@@ -399,7 +399,7 @@
 .arena-capture-burst {
   color: #54dfff;
   pointer-events: none;
-  animation: arena-capture-burst-in 520ms cubic-bezier(.16,.78,.25,1) both;
+  animation: arena-capture-burst-in 900ms cubic-bezier(.16,.78,.25,1) both;
 }
 .arena-capture-burst.is-liberated { color: #f6c85f; }
 .arena-capture-burst-ring {
@@ -407,6 +407,8 @@
   stroke: currentColor;
   stroke-width: 1.8;
   opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
   filter: drop-shadow(0 0 5px currentColor);
   animation: arena-capture-ring-out 620ms ease-out both;
 }
@@ -416,12 +418,14 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
   filter: drop-shadow(0 0 3px currentColor);
   animation: arena-capture-shard-out 560ms cubic-bezier(.12,.72,.25,1) both;
 }
 @keyframes arena-capture-burst-in {
   0% { opacity: 0; }
-  22% { opacity: 1; }
+  16% { opacity: 1; }
   100% { opacity: 0; }
 }
 @keyframes arena-capture-ring-out {
