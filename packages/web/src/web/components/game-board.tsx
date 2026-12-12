@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import "../capture-effects.css";
 import { captured, legal, type Game } from "../lib/kropki";
 import { zoneKey, type Feedback } from "../lib/game-feedback";
@@ -35,6 +35,11 @@ export function GameBoard({
     vh = (game.h - 1) * spacing + pad * 2,
     last = game.moves.at(-1);
   const firstAvailable = locked ? -1 : game.board.findIndex((_, i) => legal(game, i % game.w, Math.floor(i / game.w)));
+  useEffect(() => {
+    if (activeCell !== null && (locked || !legal(game, activeCell % game.w, Math.floor(activeCell / game.w)))) {
+      setActiveCell(firstAvailable >= 0 ? firstAvailable : null);
+    }
+  }, [activeCell, firstAvailable, game, locked]);
   return (
     <div className={"board-paper " + (locked ? "board-locked" : "") + (majorCapture ? " capture-impact-board" : "")}>
       {ambience}
