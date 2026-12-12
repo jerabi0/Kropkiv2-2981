@@ -25,6 +25,7 @@ export function GameBoard({
   ariaLabel?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [activeCell, setActiveCell] = useState<number | null>(null);
   const pointId = useId().replace(/:/g, "");
   const impactCount = (feedback?.captured.length ?? 0) + (feedback?.liberated.length ?? 0);
   const majorCapture = impactCount >= 5;
@@ -33,6 +34,7 @@ export function GameBoard({
     vw = (game.w - 1) * spacing + pad * 2,
     vh = (game.h - 1) * spacing + pad * 2,
     last = game.moves.at(-1);
+  const firstAvailable = locked ? -1 : game.board.findIndex((_, i) => legal(game, i % game.w, Math.floor(i / game.w)));
   return (
     <div className={"board-paper " + (locked ? "board-locked" : "") + (majorCapture ? " capture-impact-board" : "")}>
       {ambience}
@@ -279,12 +281,31 @@ export function GameBoard({
               >
                 <button
                   data-cell={`${x}-${y}`}
-                  tabIndex={available ? 0 : -1}
+                  tabIndex={available && (activeCell === i || (activeCell === null && i === firstAvailable)) ? 0 : -1}
                   disabled={locked}
                   aria-label={`${String.fromCharCode(65 + x)}${y + 1}${focused ? ", intersection conseillée" : ""}${p ? ", occupée" : game.territory[i] ? ", capturée" : ""}`}
                   aria-disabled={!available}
                   className={"cell-button " + (available ? "intersection" : "unavailable")}
+                  onFocus={() => setActiveCell(i)}
                   onMouseEnter={() => setHover(i)}
+                  onKeyDown={(event) => {
+                    const directions: Record<string, [number, number]> = {
+                      ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+                    };
+                    const direction = directions[event.key];
+                    if (!direction) return;
+                    event.preventDefault();
+                    let nextX = x + direction[0], nextY = y + direction[1];
+                    while (nextX >= 0 && nextX < game.w && nextY >= 0 && nextY < game.h) {
+                      if (legal(game, nextX, nextY) && !locked) {
+                        const next = event.currentTarget.closest("svg")?.querySelector<HTMLButtonElement>(`[data-cell="${nextX}-${nextY}"]`);
+                        next?.focus();
+                        return;
+                      }
+                      nextX += direction[0];
+                      nextY += direction[1];
+                    }
+                  }}
                   onClick={() => onMove(x, y)}
                 />
               </foreignObject>
