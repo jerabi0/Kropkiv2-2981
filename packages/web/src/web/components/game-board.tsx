@@ -126,6 +126,41 @@ export function GameBoard({
             {z.edges.map(([x,y,nx,ny],i) => <line key={i} x1={pad+x*spacing} y1={pad+y*spacing} x2={pad+nx*spacing} y2={pad+ny*spacing} stroke={playerColors[z.player]} strokeWidth="3" strokeDasharray="5 4" />)}
           </g>
         ))}
+        <defs>
+          <radialGradient id="kropki-point-blue" cx="32%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#f1fdff" />
+            <stop offset="18%" stopColor="#9ceeff" />
+            <stop offset="48%" stopColor="#35bfff" />
+            <stop offset="78%" stopColor="#1767e8" />
+            <stop offset="100%" stopColor="#082d83" />
+          </radialGradient>
+          <radialGradient id="kropki-point-red" cx="32%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#fff5f2" />
+            <stop offset="18%" stopColor="#ffc0b9" />
+            <stop offset="48%" stopColor="#ff746f" />
+            <stop offset="78%" stopColor="#e63855" />
+            <stop offset="100%" stopColor="#76152f" />
+          </radialGradient>
+          <filter id="kropki-glow-blue" x="-180%" y="-180%" width="460%" height="460%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="kropki-glow-red" x="-180%" y="-180%" width="460%" height="460%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <g className="point-connections" pointerEvents="none">
+          {game.board.flatMap((p, i) => {
+            if (!p) return [];
+            const x = i % game.w, y = Math.floor(i / game.w);
+            return [[1, 0], [0, 1], [1, 1], [-1, 1]].flatMap(([dx, dy], j) => {
+              const nx = x + dx, ny = y + dy;
+              if (nx < 0 || nx >= game.w || ny < 0 || ny >= game.h || game.board[ny * game.w + nx] !== p) return [];
+              return [<line key={`${i}-${j}`} x1={pad + x * spacing} y1={pad + y * spacing} x2={pad + nx * spacing} y2={pad + ny * spacing} className={p === 1 ? "point-link point-link-blue" : "point-link point-link-red"} />];
+            });
+          })}
+        </g>
         {game.board.map((p, i) => {
           const x = i % game.w,
             y = Math.floor(i / game.w),
@@ -144,11 +179,15 @@ export function GameBoard({
                   <circle
                     cx={cx}
                     cy={cy}
-                    r={captured(game, i) ? 4.6 : 6.2}
-                    fill={playerColors[p]}
-                    opacity={captured(game, i) ? 0.42 : 1}
-                    className={changed ? "changed-point" : ""}
+                    r={captured(game, i) ? 4.8 : 7}
+                    fill={p === 1 ? "url(#kropki-point-blue)" : "url(#kropki-point-red)"}
+                    filter={p === 1 ? "url(#kropki-glow-blue)" : "url(#kropki-glow-red)"}
+                    opacity={captured(game, i) ? 0.48 : 1}
+                    stroke={p === 1 ? "#b9f4ff" : "#ffd0ca"}
+                    strokeWidth=".55"
+                    className={changed ? "changed-point" : "spherical-point"}
                   />
+                  {!captured(game, i) && <circle cx={cx - 2.1} cy={cy - 2.4} r="1.65" fill="#fff" opacity=".78" pointerEvents="none" />}
                   {captured(game, i) && (
                     <path
                       d={`M${cx - 2} ${cy - 2}l4 4m-4 0l4-4`}
@@ -178,8 +217,9 @@ export function GameBoard({
                         className="last-move-point"
                         cx={cx}
                         cy={cy}
-                        r="6.2"
-                        fill={playerColors[p]}
+                        r="7"
+                        fill={p === 1 ? "url(#kropki-point-blue)" : "url(#kropki-point-red)"}
+                        filter={p === 1 ? "url(#kropki-glow-blue)" : "url(#kropki-glow-red)"}
                       />
                     </>
                   )}

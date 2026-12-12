@@ -5296,3 +5296,135 @@ dialog::backdrop {
   font-size: 11px;
   line-height: 1.7;
 }
+
+
+/* KROPKI IMMERSIVE — couche visuelle additive, sans toucher aux règles. */
+body:has(.immersive-arena) { background:#050914; }
+.immersive-arena {
+  --bg:#050914; --panel:rgba(11,18,32,.66); --border:rgba(190,220,255,.16);
+  --muted:#a6b5ca; --green:#76e7ff; color:#edf5ff; position:relative;
+  isolation:isolate; overflow:hidden; min-height:100vh;
+  background:linear-gradient(180deg,rgba(4,9,20,.28),rgba(4,9,20,.72));
+}
+.ambient-backdrop { position:fixed; inset:0; z-index:-2; width:100vw; height:100vh; pointer-events:none; }
+.immersive-arena .navigation-rail,
+.immersive-arena .arena-header,
+.immersive-arena .game-sidebar,
+.immersive-arena .tip,
+.immersive-arena .match-clock,
+.immersive-arena .replay-controls,
+.immersive-arena .tutorial-panel,
+.immersive-arena .board-paper,
+.immersive-arena .arena-controls,
+.immersive-arena .match-finale,
+.immersive-arena .capture-toast,
+.immersive-arena dialog,
+.immersive-arena .quick-guide {
+  color:#edf5ff; background:rgba(10,17,31,.64); border-color:rgba(190,220,255,.16);
+  box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(20px) saturate(145%); backdrop-filter:blur(20px) saturate(145%);
+}
+.immersive-arena .navigation-rail { background:rgba(6,12,24,.76); border-right-color:rgba(190,220,255,.12); }
+.immersive-arena .arena-header { background:rgba(7,13,26,.52); border-bottom-color:rgba(190,220,255,.12); }
+.immersive-arena .brand,.immersive-arena .breadcrumb strong,.immersive-arena .table-name strong,
+.immersive-arena .panel-heading h2,.immersive-arena .match-clock time,.immersive-arena .score-number,
+.immersive-arena .dialog-content h2,.immersive-arena .rules-list strong { color:#f1f7ff; }
+.immersive-arena .brand-period,.immersive-arena h1>span { color:#80eaff; text-shadow:0 0 22px #56dfff70; }
+.immersive-arena .rail-link,.immersive-arena .rail-bottom p,.immersive-arena .breadcrumb,
+.immersive-arena .saved-label,.immersive-arena .eyebrow,.immersive-arena .page-heading p,
+.immersive-arena .table-name>span,.immersive-arena .player-taken,.immersive-arena .board-title,
+.immersive-arena .turn-label,.immersive-arena .message,.immersive-arena .device-note,
+.immersive-arena .board-bottom,.immersive-arena .match-clock-copy,.immersive-arena .tip p,
+.immersive-arena .field-caption,.immersive-arena .game-facts span { color:#a8b8ce; }
+.immersive-arena .rail-link:hover,.immersive-arena .rail-link.selected,
+.immersive-arena .rules-shortcut,.immersive-arena .table-avatar,.immersive-arena .player-turn-indicator,
+.immersive-arena .your-turn,.immersive-arena .player-score,.immersive-arena .panel-tabs,
+.immersive-arena .panel-controls,.immersive-arena .mode-selector button,.immersive-arena .tip button,
+.immersive-arena .secondary-actions button,.immersive-arena .review-entry,.immersive-arena .replay-navigation>button,
+.immersive-arena .history-row button,.immersive-arena .dialog-modes button,.immersive-arena .select-wrap select,
+.immersive-arena .direct-placement,.immersive-arena .move-intent {
+  color:#e8f2ff; background:rgba(255,255,255,.055); border-color:rgba(190,220,255,.15);
+}
+.immersive-arena .rail-link.selected { box-shadow:inset 3px 0 #69e5ff,0 0 22px #55dfff18; }
+.immersive-arena .rail-link svg,.immersive-arena .board-title svg,.immersive-arena .panel-heading svg { color:#85eaff; }
+.immersive-arena .board-paper { padding:8px; border:1px solid rgba(178,220,255,.24); border-radius:20px; overflow:hidden; }
+.immersive-arena .board-paper:before { background-image:radial-gradient(circle at 1px 1px,#d8efff10 1px,transparent 1.4px); background-size:22px 22px; }
+.immersive-arena .grid-line { stroke:rgba(190,220,255,.2); stroke-width:.9; }
+.immersive-arena .coordinate { fill:#a9c2dc; }
+.immersive-arena .point-link { fill:none; stroke-width:2.2; stroke-linecap:round; opacity:.62; filter:drop-shadow(0 0 4px currentColor); }
+.immersive-arena .point-link-blue { stroke:#54dfff; color:#54dfff; }
+.immersive-arena .point-link-red { stroke:#ff7181; color:#ff7181; }
+.immersive-arena .spherical-point { filter:drop-shadow(0 0 7px currentColor); }
+.immersive-arena .board-heading { color:#dcecff; }
+.immersive-arena .match-clock { border-radius:14px; }
+.immersive-arena .match-clock.running { background:rgba(20,100,170,.34); border-color:#5bdfff66; color:#eaf8ff; }
+.immersive-arena .match-clock.low-time { background:rgba(120,28,48,.3); border-color:#ff718166; color:#ffe5e8; }
+.immersive-arena .table-avatar { border-radius:13px; }
+.immersive-arena .table-player.is-playing .table-avatar { box-shadow:0 0 0 1px #7cecff,0 0 22px #4bdcff55; }
+.immersive-arena .game-sidebar { border-radius:18px; }
+.immersive-arena .tip { border-radius:16px; }
+.immersive-arena .primary-button { color:#06111e; background:linear-gradient(110deg,#7beaff,#8ca8ff); border:1px solid #c3f6ff80; box-shadow:0 8px 28px #4bdcff30; }
+.immersive-arena .primary-button:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
+.immersive-arena .arena-stage { border-radius:20px; overflow:hidden; background:rgba(5,12,25,.2); }
+.immersive-arena .arena-stage .board-paper { background:rgba(8,15,28,.58); }
+.immersive-arena .arena-controls { position:fixed; left:50%; bottom:max(12px,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:35; width:min(680px,calc(100vw - 32px)); border:1px solid rgba(190,220,255,.22); border-radius:16px; }
+.immersive-arena .arena-controls summary { color:#eef8ff; padding:13px 17px; }
+.immersive-arena .arena-controls summary span { color:#a9bed4; }
+.immersive-arena .arena-controls-body { max-height:min(56vh,520px); overflow:auto; padding:4px 17px 17px; }
+.immersive-arena .arena-controls-body p { color:#a9bed4; }
+.immersive-arena .arena-selects select,.immersive-arena .arena-controls select { color:#edf6ff; background:rgba(3,10,22,.84); border:1px solid rgba(190,220,255,.2); border-radius:10px; }
+.immersive-arena .terrain-presets { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:13px 0 16px; }
+.immersive-arena .terrain-presets>span { color:#8ea7c2; font-size:9px; letter-spacing:1px; text-transform:uppercase; margin-right:4px; }
+.immersive-arena .terrain-presets button { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:999px; color:#c7d8eb; background:rgba(255,255,255,.055); border:1px solid rgba(190,220,255,.14); font-size:10px; }
+.immersive-arena .terrain-presets button.active { color:#f4fcff; border-color:#74e7ff99; background:#54dfff20; box-shadow:0 0 18px #54dfff20; }
+.immersive-arena .terrain-presets button>span { font-size:13px; }
+.immersive-arena .arena-toggles button { color:#e7f4ff; background:rgba(255,255,255,.07); border:1px solid rgba(190,220,255,.16); border-radius:10px; }
+.immersive-arena .arena-avatar-editor,.immersive-arena .arena-colors { border-color:rgba(190,220,255,.14); }
+.immersive-arena dialog { background:rgba(7,14,27,.94); border:1px solid rgba(190,220,255,.2); border-radius:22px; color:#edf5ff; }
+.immersive-arena .dialog-content { color:#edf5ff; }
+.immersive-arena .dialog-content p,.immersive-arena .rules-list,.immersive-arena .rules-source,.immersive-arena .end-copy { color:#afc0d4; }
+.immersive-arena .dialog-modes button.chosen { border-color:#70e6ff; background:#4bdcff16; color:#fff; }
+.immersive-arena .select-wrap select { background:rgba(4,10,21,.95); color:#eff8ff; }
+.immersive-arena .capture-toast { background:rgba(8,17,31,.9); color:#f0f8ff; border-radius:14px; }
+.immersive-arena .move-intent { border:1px solid rgba(190,220,255,.14); border-radius:14px; }
+.immersive-arena .quick-guide,.immersive-arena footer { color:#b6c8dc; }
+.immersive-arena .quick-guide { border-top-color:rgba(190,220,255,.14); }
+@media(max-width:680px) {
+  .immersive-arena { height:100svh; min-height:100svh; overflow:hidden; }
+  .immersive-arena .navigation-rail { position:absolute; inset:0 0 auto; width:100%; height:48px; padding:0 12px; background:rgba(5,11,22,.74); border:0; border-bottom:1px solid rgba(190,220,255,.12); }
+  .immersive-arena .brand { font-size:20px; }
+  .immersive-arena .rail-nav,.immersive-arena .rail-caption,.immersive-arena .rail-bottom { display:none; }
+  .immersive-arena .arena-workspace { margin:48px 0 0; height:calc(100svh - 48px); overflow:hidden; }
+  .immersive-arena .arena-header,.immersive-arena .page-heading,.immersive-arena .right-column,
+  .immersive-arena .quick-guide,.immersive-arena footer,.immersive-arena .board-bottom,
+  .immersive-arena .message,.immersive-arena .saved-label { display:none; }
+  .immersive-arena .arena-main { height:100%; max-width:none; overflow:hidden; padding:7px 9px 82px; }
+  .immersive-arena .game-area { display:block; height:100%; overflow:hidden; }
+  .immersive-arena .board-column { height:100%; display:flex; flex-direction:column; min-height:0; }
+  .immersive-arena .match-clock { flex:0 0 auto; padding:7px 12px; margin:0 0 4px; border-radius:12px; }
+  .immersive-arena .match-clock time { font-size:22px; }
+  .immersive-arena .match-clock-copy>span { font-size:10px; }
+  .immersive-arena .match-clock-copy>small { font-size:8px; margin-top:2px; }
+  .immersive-arena .table-player { flex:0 0 auto; min-height:38px; gap:8px; }
+  .immersive-arena .table-avatar { width:32px; height:32px; }
+  .immersive-arena .table-avatar svg { width:19px; height:19px; }
+  .immersive-arena .table-name strong { font-size:10px; }
+  .immersive-arena .table-name>span { font-size:7px; margin-top:1px; }
+  .immersive-arena .player-taken { font-size:7px; }
+  .immersive-arena .player-taken>span { font-size:16px; }
+  .immersive-arena .board-heading { padding:4px 1px; }
+  .immersive-arena .board-title,.immersive-arena .turn-label { font-size:8px; }
+  .immersive-arena .arena-stage { flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; }
+  .immersive-arena .board-paper { width:100%; max-height:100%; padding:2px; border-radius:13px; border-width:1px; }
+  .immersive-arena .game-board { max-height:100%; }
+  .immersive-arena .arena-controls { bottom:max(8px,env(safe-area-inset-bottom)); width:calc(100vw - 18px); border-radius:13px; }
+  .immersive-arena .arena-controls summary { padding:10px 13px; font-size:11px; }
+  .immersive-arena .arena-controls-body { max-height:48svh; }
+  .immersive-arena .terrain-presets button { padding:7px 9px; font-size:9px; }
+  .immersive-arena .table-player.you { margin-top:2px; }
+  .immersive-arena .board-column>.match-clock { order:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ambient-backdrop { display:none; }
+  .immersive-arena .primary-button { transition:none; }
+}

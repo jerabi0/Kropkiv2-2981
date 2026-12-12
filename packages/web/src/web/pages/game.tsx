@@ -45,6 +45,8 @@ import { AccountMenu } from "../components/online-shell";
 import { ReplayControls } from "../components/replay-controls";
 import { Tutorial } from "../components/tutorial";
 import { gameFeedback, reviewPosition, type Feedback } from "../lib/game-feedback";
+import { useArenaSettings } from "../lib/arena-settings";
+import { AmbientBackdrop } from "../components/ambient-backdrop";
 const colors = ["", "#255bfa", "#f26367"];
 function initial() {
   try { return restoreLocalMatch(localStorage.getItem("kropki-v1")); }
@@ -94,6 +96,7 @@ function Emblem({ small = false }: { small?: boolean }) {
   );
 }
 export default function GamePage() {
+  const { settings: arenaSettings } = useArenaSettings();
   const [stored] = useState(initial);
   const [match, setMatch] = useState<TimedMatch>(stored.match);
   const game = match.game;
@@ -247,7 +250,8 @@ export default function GamePage() {
         ? `${match.result.resignedBy === 1 ? "Les bleus abandonnent" : "Les rouges abandonnent"}. `
         : "Il ne reste plus d’intersection jouable. ";
   return (
-    <div className="arena" id="top">
+    <div className="arena immersive-arena" id="top">
+      <AmbientBackdrop terrain={arenaSettings.terrain} enabled={arenaSettings.effects} />
       <aside className="navigation-rail" aria-label="Navigation principale">
         <a href="#top" className="brand" aria-label="Kropki accueil">
           <span className="brand-symbol">

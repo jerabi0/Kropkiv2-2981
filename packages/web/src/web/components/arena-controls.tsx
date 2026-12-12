@@ -39,7 +39,20 @@ export function ArenaControls() {
         </span>
       </summary>
       <div className="arena-controls-body">
-        <p>Effets cosmétiques uniquement. Après le premier pion, le temps continue pendant les réglages.</p>
+        <p>Choisis une ambiance. Les effets visuels ne changent jamais les règles de Kropki.</p>
+        <div className="terrain-presets" aria-label="Ambiances rapides">
+          <span>AMBiance</span>
+          {([
+            ["Sakura", 12, "🌸"],
+            ["Cosmos", 10, "✦"],
+            ["Océan", 5, "◌"],
+            ["Volcan", 1, "♨"],
+          ] as const).map(([name, terrain, symbol]) => (
+            <button key={name} type="button" className={s.terrain === terrain ? "active" : ""} aria-pressed={s.terrain === terrain} onClick={() => update({ terrain })}>
+              <span aria-hidden="true">{symbol}</span>{name}
+            </button>
+          ))}
+        </div>
         <div className="arena-selects">
           <label>
             Terrain
