@@ -9,12 +9,13 @@ export default defineConfig(({ command }) => {
   const siteOrigin = process.env.KROPKI_SITE_URL
     ? validateSiteOrigin(process.env.KROPKI_SITE_URL)
     : "";
+  const electronDefines = {
+    __KROPKI_SITE_ORIGIN__: JSON.stringify(siteOrigin),
+    __KROPKI_IS_DEV__: JSON.stringify(isDev),
+  };
 
   return {
-    define: {
-      __KROPKI_SITE_ORIGIN__: JSON.stringify(siteOrigin),
-      __KROPKI_IS_DEV__: JSON.stringify(isDev),
-    },
+    define: electronDefines,
     build: {
       rollupOptions: {
         input: path.join(__dirname, "electron/__no-renderer.ts"),
@@ -24,9 +25,15 @@ export default defineConfig(({ command }) => {
       electron({
         main: {
           entry: "electron/main.ts",
+          vite: {
+            define: electronDefines,
+          },
         },
         preload: {
           input: path.join(__dirname, "electron/preload.ts"),
+          vite: {
+            define: electronDefines,
+          },
         },
       }),
     ],
