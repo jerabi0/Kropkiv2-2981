@@ -42,7 +42,7 @@ export function ArenaControls() {
         </span>
       </summary>
       <div className="arena-controls-body">
-        <p>Choisis une ambiance. Les effets visuels ne changent jamais les règles de Kropki.</p>
+        <p>Choisis une ambiance. Les effets visuels ne changent jamais les règles de Kropki. Après le premier pion, le temps continue pendant les réglages.</p>
         <div className="terrain-presets" aria-label="Ambiances rapides">
           <span>AMBIANCE</span>
           {([
