@@ -46,6 +46,13 @@ describe("API CORS origin filtering", () => {
         }),
         allowed: false,
       },
+      {
+        request: new Request("https://api.kropki.test/api/health", {
+          method: "GET",
+          headers: { Origin: "https://exemple-malveillant.test" },
+        }),
+        allowed: false,
+      },
     ];
 
     for (const item of requests) {
