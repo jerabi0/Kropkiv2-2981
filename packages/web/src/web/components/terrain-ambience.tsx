@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-type ParticleKind = "bubble" | "dust" | "ember" | "firefly" | "leaf" | "meteor" | "mote" | "petal" | "rain" | "snow" | "spark" | "spore" | "star";
+type ParticleKind = "bubble" | "dust" | "ember" | "firefly" | "leaf" | "meteor" | "mote" | "petal" | "pollen" | "rain" | "snow" | "spark" | "spore" | "star";
 type TerrainScene = { kinds: ParticleKind[]; colors: string[]; count: number; speed: number };
 type Particle = {
   kind: ParticleKind;
@@ -33,6 +33,7 @@ const SCENES: TerrainScene[] = [
   { kinds: ["meteor", "ember"], colors: ["#ff6847", "#ffc06b", "#ffedbc"], count: 23, speed: 0.5 },
   { kinds: ["petal"], colors: ["#ffc6dc", "#ff8fb5", "#ffe2ed"], count: 25, speed: 0.3 },
   { kinds: ["dust", "mote"], colors: ["#e7bd7b", "#f2d7a0", "#c28e57"], count: 23, speed: 0.32 },
+  { kinds: ["petal", "pollen", "firefly", "leaf"], colors: ["#a9d879", "#d5ed9a", "#a78bd8", "#f2d76f", "#f4f0df"], count: 26, speed: 0.24 },
 ];
 
 function random(seed: number) {
@@ -77,7 +78,7 @@ function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; 
   const { kind, color, size } = particle;
   if (!["ember", "firefly", "mote", "snow", "spore", "star"].includes(kind)) return null;
 
-  const radius = kind === "snow" ? size * 1.8 + 5 : kind === "star" ? size * 3 : size * (kind === "firefly" ? 5 : kind === "spore" ? 3.5 : 3);
+  const radius = kind === "snow" ? size * 1.8 + 5 : kind === "star" ? size * 3 : size * (kind === "firefly" ? 5 : kind === "spore" ? 3.5 : kind === "petal" ? 2.8 : kind === "pollen" ? 2.4 : 3);
   const scale = 2;
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(radius * 2 * scale);
@@ -95,7 +96,31 @@ function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; 
   ctx.arc(center, center, radius, 0, Math.PI * 2);
   ctx.fill();
 
-  if (kind === "snow") {
+  if (kind === "petal") {
+    ctx.fillStyle = color;
+    for (let i = 0; i < 5; i++) {
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate((Math.PI * 2 * i) / 5);
+      ctx.beginPath();
+      ctx.ellipse(0, -size * 0.95, size * 0.38, size * 0.82, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = "#f5d76e";
+    ctx.beginPath();
+    ctx.arc(center, center, Math.max(0.55, size * 0.3), 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "pollen") {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(center, center, Math.max(0.7, size * 0.65), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff4b0";
+    ctx.beginPath();
+    ctx.arc(center - size * 0.2, center - size * 0.2, Math.max(0.35, size * 0.2), 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "snow") {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(center, center, size * 0.55, 0, Math.PI * 2);
@@ -235,6 +260,44 @@ function drawScenery(ctx: CanvasRenderingContext2D, terrain: number, width: numb
     ctx.lineTo(.21 * width, .18 * height);
     ctx.lineTo(.31 * width, .24 * height);
     ctx.stroke();
+  } else if (terrain === 14) {
+    // Ruines moussues et conifères : les volumes restent sur les bords du plateau.
+    polygon([[0, .62], [.12, .53], [.2, .58], [.27, .72], [.2, 1], [0, 1]], "#203d2c");
+    polygon([[1, .58], [.88, .51], [.8, .62], [.76, .78], [.84, 1], [1, 1]], "#1d392b");
+    polygon([[0, .79], [.12, .72], [.2, .82], [.25, 1], [0, 1]], "#42613a");
+    polygon([[1, .78], [.88, .7], [.8, .82], [.76, 1], [1, 1]], "#385b35");
+    for (const side of [0, 1]) {
+      const x = side ? .91 : .09;
+      polygon([[x, .76], [x - .07, .58], [x - .015, .62], [x + .025, .43], [x + .085, .63], [x + .12, .57], [x + .1, .79]], "#294b35");
+      polygon([[x + .02, .62], [x - .02, .48], [x + .015, .51], [x + .045, .36], [x + .09, .57], [x + .12, .54], [x + .1, .68]], "#3d6741");
+      polygon([[x - .1, .86], [x - .075, .69], [x - .04, .77], [x, .61], [x + .04, .78], [x + .075, .7], [x + .09, .9]], "#31583a");
+    }
+    // Blocs de pierre cassés, avec une face éclairée et une face ombrée.
+    for (const [x, y, w] of [[.025, .72, .13], [.13, .82, .12], [.78, .78, .14], [.88, .68, .11], [.04, .91, .16], [.82, .91, .13]] as const) {
+      polygon([[x, y], [x + w * .72, y - .025], [x + w, y + .025], [x + w * .92, y + .11], [x + .08 * w, y + .12]], "#78836b");
+      polygon([[x, y], [x + w * .72, y - .025], [x + w * .72, y + .055], [x + .08 * w, y + .12]], "#a5a98a");
+      polygon([[x + w * .72, y - .025], [x + w, y + .025], [x + w * .92, y + .11], [x + w * .72, y + .055]], "#596b5a");
+    }
+    curve([.02, .74, .08, .7, .12, .75, .2, .73], "#4d8750", 2.2);
+    curve([.8, .82, .85, .76, .91, .8, .98, .73], "#5b9651", 2.4);
+    curve([.04, .94, .11, .88, .16, .94, .22, .9], "#4e8b4c", 2);
+    // Petites fleurs en bouquets périphériques.
+    for (let i = 0; i < 14; i++) {
+      const x = (i < 7 ? .025 : .82) + random(i + 214) * .14;
+      const y = .48 + random(i + 314) * .48;
+      const color = ["#a98bd7", "#e4d9ed", "#f0d45f"][i % 3]!;
+      ctx.fillStyle = color;
+      for (let petal = 0; petal < 4; petal++) {
+        const angle = (Math.PI * 2 * petal) / 4;
+        ctx.beginPath();
+        ctx.arc(x * width + Math.cos(angle) * 2.2, y * height + Math.sin(angle) * 2.2, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#f5d76e";
+      ctx.beginPath();
+      ctx.arc(x * width, y * height, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -297,6 +360,17 @@ function drawAnimatedScenery(ctx: CanvasRenderingContext2D, terrain: number, wid
   } else if (terrain === 9) {
     glow(.08, .76, .11, `rgba(255,209,124,${.1 + Math.sin(time * .001) * .025})`);
     glow(.92, .75, .11, `rgba(255,209,124,${.08 + Math.sin(time * .001 + 1) * .02})`);
+  } else if (terrain === 14) {
+    const sway = Math.sin(time * .00045) * .008;
+    curve([.025, .26, .07 + sway, .18, .13, .2, .2, .28], "#8ebd6a88", 1.4);
+    curve([.98, .3, .91 - sway, .2, .86, .22, .8, .31], "#a5c77b77", 1.4);
+    ctx.globalAlpha = .18 + (Math.sin(time * .0011) + 1) * .07;
+    ctx.fillStyle = "#f4e6a0";
+    for (const [x, y] of [[.09, .61], [.9, .57], [.16, .88], [.84, .86]]) {
+      ctx.beginPath();
+      ctx.arc(x * width, y * height, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -306,7 +380,11 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle, time: number) 
   ctx.save();
   ctx.globalAlpha = p.alpha * (p.kind === "firefly" || p.kind === "star" || p.kind === "mote" ? glow + 0.2 : 1);
 
-  if (p.kind === "petal" || p.kind === "leaf") {
+  if ((p.kind === "petal" || p.kind === "pollen") && p.sprite) {
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.phase + time * p.spin);
+    ctx.drawImage(p.sprite, -p.spriteRadius, -p.spriteRadius, p.spriteRadius * 2, p.spriteRadius * 2);
+  } else if (p.kind === "petal" || p.kind === "leaf") {
     ctx.translate(p.x, p.y);
     ctx.rotate(p.phase + time * p.spin);
     const length = p.size * (p.kind === "petal" ? 2.4 : 2.8);
@@ -405,7 +483,7 @@ export function TerrainAmbience({ terrain, enabled }: { terrain: number; enabled
         sceneryCtx.clearRect(0, 0, width, height);
         drawScenery(sceneryCtx, terrain, width, height);
       }
-      const count = width < 540 ? Math.round(scene.count * 0.68) : scene.count;
+      const count = width < 540 ? Math.round(scene.count * 0.55) : scene.count;
       particles = Array.from({ length: count }, (_, i) => {
         const particle = makeParticle(scene, i, width, height);
         const sprite = createParticleSprite(particle);
