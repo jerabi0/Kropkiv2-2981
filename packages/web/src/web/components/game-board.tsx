@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import "../capture-effects.css";
 import { captured, legal, type Game } from "../lib/kropki";
 import { zoneKey, type Feedback } from "../lib/game-feedback";
@@ -25,6 +25,7 @@ export function GameBoard({
   ariaLabel?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const pointId = useId().replace(/:/g, "");
   const impactCount = (feedback?.captured.length ?? 0) + (feedback?.liberated.length ?? 0);
   const majorCapture = impactCount >= 5;
   const spacing = 32,
@@ -127,25 +128,25 @@ export function GameBoard({
           </g>
         ))}
         <defs>
-          <radialGradient id="kropki-point-blue" cx="32%" cy="28%" r="72%">
+          <radialGradient id={`kropki-point-blue-${pointId}`} cx="32%" cy="28%" r="72%">
             <stop offset="0%" stopColor="#f1fdff" />
             <stop offset="18%" stopColor="#9ceeff" />
             <stop offset="48%" stopColor="#35bfff" />
             <stop offset="78%" stopColor="#1767e8" />
             <stop offset="100%" stopColor="#082d83" />
           </radialGradient>
-          <radialGradient id="kropki-point-red" cx="32%" cy="28%" r="72%">
+          <radialGradient id={`kropki-point-red-${pointId}`} cx="32%" cy="28%" r="72%">
             <stop offset="0%" stopColor="#fff5f2" />
             <stop offset="18%" stopColor="#ffc0b9" />
             <stop offset="48%" stopColor="#ff746f" />
             <stop offset="78%" stopColor="#e63855" />
             <stop offset="100%" stopColor="#76152f" />
           </radialGradient>
-          <filter id="kropki-glow-blue" x="-180%" y="-180%" width="460%" height="460%">
+          <filter id={`kropki-glow-blue-${pointId}`} x="-180%" y="-180%" width="460%" height="460%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
-          <filter id="kropki-glow-red" x="-180%" y="-180%" width="460%" height="460%">
+          <filter id={`kropki-glow-red-${pointId}`} x="-180%" y="-180%" width="460%" height="460%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
@@ -180,8 +181,8 @@ export function GameBoard({
                     cx={cx}
                     cy={cy}
                     r={captured(game, i) ? 4.8 : 7}
-                    fill={p === 1 ? "url(#kropki-point-blue)" : "url(#kropki-point-red)"}
-                    filter={p === 1 ? "url(#kropki-glow-blue)" : "url(#kropki-glow-red)"}
+                    fill={p === 1 ? "url(#kropki-point-blue-${pointId})" : "url(#kropki-point-red-${pointId})"}
+                    filter={p === 1 ? "url(#kropki-glow-blue-${pointId})" : "url(#kropki-glow-red-${pointId})"}
                     opacity={captured(game, i) ? 0.48 : 1}
                     stroke={p === 1 ? "#b9f4ff" : "#ffd0ca"}
                     strokeWidth=".55"
@@ -218,8 +219,8 @@ export function GameBoard({
                         cx={cx}
                         cy={cy}
                         r="7"
-                        fill={p === 1 ? "url(#kropki-point-blue)" : "url(#kropki-point-red)"}
-                        filter={p === 1 ? "url(#kropki-glow-blue)" : "url(#kropki-glow-red)"}
+                        fill={p === 1 ? "url(#kropki-point-blue-${pointId})" : "url(#kropki-point-red-${pointId})"}
+                        filter={p === 1 ? "url(#kropki-glow-blue-${pointId})" : "url(#kropki-glow-red-${pointId})"}
                       />
                     </>
                   )}
