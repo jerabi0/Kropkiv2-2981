@@ -28,15 +28,17 @@ export function AmbientBackdrop({terrain,enabled}:{terrain:number;enabled:boolea
     const ctx=canvas?.getContext("2d",{alpha:true});
     const palette=PALETTES[terrain] ?? PALETTES[0]!;
     if(!canvas || !ctx || !enabled) return;
-    let width=0,height=0,frame=0,last=0,disposed=false;
+    let width=0,height=0,frame=0,last=0,disposed=false,compact=false;
     let particles:Particle[]=[];
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     const resize=()=>{
-      const ratio=Math.min(window.devicePixelRatio||1,1.5);
       width=window.innerWidth;height=window.innerHeight;
+      compact=width<680;
+      const ratio=Math.min(window.devicePixelRatio||1,compact?1.2:1.5);
       canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      const count=Math.max(36,Math.min(110,Math.round(width*height/11500)));
+      const baseCount=Math.max(36,Math.min(110,Math.round(width*height/11500)));
+      const count=compact?Math.max(18,Math.round(baseCount*.55)):baseCount;
       particles=Array.from({length:count},(_,i)=>{
         const depth=i%3,scale=.42+depth*.43;
         const pick=(n:number)=>{const v=Math.sin((i+1)*127.1+n*311.7)*43758.5453;return v-Math.floor(v);};
@@ -55,7 +57,7 @@ export function AmbientBackdrop({terrain,enabled}:{terrain:number;enabled:boolea
         const parallax=p.depth;
         const x=p.x+Math.sin(time*.00012+p.phase)*8*parallax;
         const y=p.y+Math.cos(time*.0001+p.phase)*5*parallax;
-        ctx.save();ctx.globalAlpha=p.alpha;ctx.shadowColor=p.color;ctx.shadowBlur=5+p.depth*5;ctx.fillStyle=p.color;ctx.strokeStyle=p.color;
+        ctx.save();ctx.globalAlpha=p.alpha;ctx.shadowColor=p.color;ctx.shadowBlur=compact?2+p.depth*2:5+p.depth*5;ctx.fillStyle=p.color;ctx.strokeStyle=p.color;
         if(p.kind==="petal"||p.kind==="leaf"){
           ctx.translate(x,y);ctx.rotate(p.phase+time*p.spin);
           ctx.beginPath();ctx.ellipse(0,0,p.radius*.55,p.radius*1.45,0,0,Math.PI*2);ctx.fill();
