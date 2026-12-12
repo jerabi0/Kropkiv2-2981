@@ -447,3 +447,37 @@
     transform: none;
   }
 }
+
+
+/* Onde centrale dont l'intensité suit la taille réelle de la capture. */
+.arena-capture-shockwave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arena-capture-shockwave 680ms cubic-bezier(.12,.72,.25,1) both;
+}
+.capture-size-medium .arena-capture-shockwave {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.capture-size-large .arena-capture-shockwave {
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 9px currentColor);
+  animation-duration: 900ms;
+}
+@keyframes arena-capture-shockwave {
+  0% { opacity: .9; transform: scale(.2); }
+  58% { opacity: .62; }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-capture-shockwave {
+    animation: none !important;
+    opacity: .2;
+    transform: none;
+    filter: none;
+  }
+}
