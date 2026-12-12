@@ -181,8 +181,8 @@ export function GameBoard({
                     cx={cx}
                     cy={cy}
                     r={captured(game, i) ? 4.8 : 7}
-                    fill={p === 1 ? "url(#kropki-point-blue-${pointId})" : "url(#kropki-point-red-${pointId})"}
-                    filter={p === 1 ? "url(#kropki-glow-blue-${pointId})" : "url(#kropki-glow-red-${pointId})"}
+                    fill={p === 1 ? `url(#kropki-point-blue-${pointId})` : `url(#kropki-point-red-${pointId})`}
+                    filter={p === 1 ? `url(#kropki-glow-blue-${pointId})` : `url(#kropki-glow-red-${pointId})`}
                     opacity={captured(game, i) ? 0.48 : 1}
                     stroke={p === 1 ? "#b9f4ff" : "#ffd0ca"}
                     strokeWidth=".55"
@@ -219,8 +219,8 @@ export function GameBoard({
                         cx={cx}
                         cy={cy}
                         r="7"
-                        fill={p === 1 ? "url(#kropki-point-blue-${pointId})" : "url(#kropki-point-red-${pointId})"}
-                        filter={p === 1 ? "url(#kropki-glow-blue-${pointId})" : "url(#kropki-glow-red-${pointId})"}
+                        fill={p === 1 ? `url(#kropki-point-blue-${pointId})` : `url(#kropki-point-red-${pointId})`}
+                        filter={p === 1 ? `url(#kropki-glow-blue-${pointId})` : `url(#kropki-glow-red-${pointId})`}
                       />
                     </>
                   )}
