@@ -16,18 +16,21 @@ export function ArenaControls() {
     }
     try {
       const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 120;
-      const c = canvas.getContext("2d");
-      if (!c) throw new Error();
-      const m = Math.min(bitmap.width, bitmap.height);
-      c.drawImage(bitmap, (bitmap.width - m) / 2, (bitmap.height - m) / 2, m, m, 0, 0, 120, 120);
-      bitmap.close();
-      if (token !== upload.current) return;
-      update({ photo: canvas.toDataURL("image/png"), avatar: "photo" });
-      setError("");
+      try {
+        if (token !== upload.current) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 120;
+        const c = canvas.getContext("2d");
+        if (!c) throw new Error();
+        const m = Math.min(bitmap.width, bitmap.height);
+        c.drawImage(bitmap, (bitmap.width - m) / 2, (bitmap.height - m) / 2, m, m, 0, 0, 120, 120);
+        update({ photo: canvas.toDataURL("image/png"), avatar: "photo" });
+        setError("");
+      } finally {
+        bitmap.close();
+      }
     } catch {
-      setError("Cette image n’a pas pu être lue.");
+      if (token === upload.current) setError("Cette image n’a pas pu être lue.");
     }
   }
   return (
