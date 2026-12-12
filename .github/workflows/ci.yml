@@ -51,3 +51,24 @@ jobs:
       - name: Compiler les clients
         if: always()
         run: bun run build
+
+      - name: Vérifier le remplacement des constantes Electron
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            "packages/desktop/dist-electron/main.js"
+            "packages/desktop/dist-electron/preload.mjs"
+          )
+          for file in "${files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Fichier Electron généré introuvable : $file"
+              exit 1
+            fi
+            if grep -nF '__KROPKI_' "$file"; then
+              echo "::error::Constante __KROPKI_ non remplacée dans $file"
+              exit 1
+            fi
+          done
+          echo "OK : aucune constante __KROPKI_ restante dans main.js ou preload.mjs."

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "bun run --cwd ../web build && vite build && bun run copy-web-dist.ts",
-    "dist": "bun run build && electron-builder",
+    "dist": "bun run validate-site-origin.ts && bun run build && electron-builder",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
