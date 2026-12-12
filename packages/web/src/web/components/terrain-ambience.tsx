@@ -76,7 +76,7 @@ function makeParticle(scene: TerrainScene, index: number, width: number, height:
 
 function createParticleSprite(particle: Particle): { canvas: HTMLCanvasElement; radius: number } | null {
   const { kind, color, size } = particle;
-  if (!["ember", "firefly", "mote", "snow", "spore", "star"].includes(kind)) return null;
+  if (!["ember", "firefly", "mote", "snow", "spore", "star", "petal", "pollen"].includes(kind)) return null;
 
   const radius = kind === "snow" ? size * 1.8 + 5 : kind === "star" ? size * 3 : size * (kind === "firefly" ? 5 : kind === "spore" ? 3.5 : kind === "petal" ? 2.8 : kind === "pollen" ? 2.4 : 3);
   const scale = 2;
