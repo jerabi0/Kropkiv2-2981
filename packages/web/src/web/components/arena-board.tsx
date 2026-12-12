@@ -8,6 +8,14 @@ import { EFFECT_COLORS, SEAL_STYLES, TERRAINS, TERRAIN_COLORS, useArenaSettings 
 import { arenaSound, startArenaAmbience, stopArenaAmbience, unlockArenaAudio } from "../lib/arena-audio";
 import type { Feedback } from "../lib/game-feedback";
 type Event = { id: string; x: number; y: number; player: number; feedback: Feedback | null };
+
+export function sampleCaptureCells(cells: number[], limit = 24): number[] {
+  const count = Math.max(0, Math.floor(limit));
+  if (count === 0 || cells.length === 0) return [];
+  if (cells.length <= count) return cells;
+  if (count === 1) return [cells[Math.floor((cells.length - 1) / 2)]!];
+  return Array.from({ length: count }, (_, i) => cells[Math.round((i * (cells.length - 1)) / (count - 1))]!);
+}
 function Seal({ style }: { style: number }) {
   const rays = Array.from({ length: 12 }, (_, i) => i * 30);
   if (style === 0)
@@ -236,6 +244,7 @@ export function ArenaBoard({
   const w = (props.game.w - 1) * 32 + 52,
     h = (props.game.h - 1) * 32 + 52;
   const cells = event?.feedback ? [...event.feedback.captured, ...event.feedback.liberated] : [];
+  const burstCells = sampleCaptureCells(cells);
   const center = cells.length
     ? cells.reduce(
         (a, i) => [
@@ -364,7 +373,7 @@ export function ArenaBoard({
                       <SealTreatment edges={z.edges} style={s.sealStyle} />
                     </g>
                   ))}
-                {cells.map((cell, cellIndex) => {
+                {burstCells.map((cell, cellIndex) => {
                   const x = 26 + (cell % props.game.w) * 32;
                   const y = 26 + Math.floor(cell / props.game.w) * 32;
                   const liberated = event.feedback?.liberated.includes(cell) ?? false;
