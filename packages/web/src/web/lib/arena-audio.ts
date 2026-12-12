@@ -91,7 +91,7 @@ export function arenaSound(capture: boolean, element: number, liberated: boolean
   const root = TERRAIN_ROOTS[terrain] ?? 440;
   const intervals = SEAL_INTERVALS[sealStyle] ?? SEAL_INTERVALS[0];
   const impact = Math.max(0, Math.min(impactCount, 12));
-  const major = capture && impact >= 5;
+  const major = capture && impact >= 5;\n  const decisive = capture && impact >= 10;
   const moveWaves = ["sine", "triangle", "sine", "square", "sawtooth"] as const;
   const moveBase = root * (0.85 + element * 0.04);
   const notes = capture
@@ -114,7 +114,7 @@ export function arenaSound(capture: boolean, element: number, liberated: boolean
     );
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(
-      capture ? (major ? 0.062 : liberated ? 0.04 : 0.05) : index === 0 ? 0.022 : 0.008,
+      capture ? (decisive ? 0.074 : major ? 0.062 : liberated ? 0.04 : 0.05) : index === 0 ? 0.022 : 0.008,
       time + 0.01,
     );
     gain.gain.exponentialRampToValueAtTime(0.0001, time + (capture ? 0.22 : index === 0 ? 0.14 : 0.18));
