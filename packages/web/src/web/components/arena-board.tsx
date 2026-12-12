@@ -296,7 +296,7 @@ export function ArenaBoard({
         {event && s.effects && active && (
           <svg
             key={"fx-" + event.id}
-            className={`arena-fx element-${s.element}`}
+            className={`arena-fx element-${s.element} ${cells.length >= 10 ? "capture-size-large" : cells.length >= 5 ? "capture-size-medium" : "capture-size-small"}`}
             viewBox={`0 0 ${w} ${h}`}
             aria-hidden="true"
           >
