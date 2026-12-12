@@ -4918,6 +4918,48 @@ dialog::backdrop {
   background-size: 67px 59px, 103px 89px;
   animation-duration: 36s;
 }
+
+/* Ruines végétales : pierre moussue, sous-bois profond et grille lisible. */
+.arena-stage[data-terrain="14"] {
+  background: linear-gradient(155deg, #1d392e, #34533b 52%, #142b26);
+}
+.arena-stage[data-terrain="14"] .board-paper {
+  background:
+    radial-gradient(ellipse at 50% 48%, #101b16fa 0 46%, #101b16e0 70%, transparent 100%),
+    radial-gradient(ellipse at 50% 0%, #8eaf7160, transparent 56%),
+    radial-gradient(ellipse at 5% 100%, #52794c88, transparent 42%),
+    radial-gradient(ellipse at 96% 100%, #6b8c4d77, transparent 40%),
+    linear-gradient(180deg, #435d40, #1b3026 80%, #536b42);
+  border-color: #718568;
+  box-shadow: 0 12px 34px #0009, 0 0 26px #9bc77b20;
+}
+.arena-stage[data-terrain="14"] .grid-line { stroke: #536b55; }
+.arena-stage[data-terrain="14"] .coordinate { fill: #c2d1a9; }
+.arena-stage[data-terrain="14"] .board-paper::before {
+  opacity: .32;
+  background-image:
+    radial-gradient(ellipse, #a8cf7b 0 1.2px, transparent 2.6px),
+    radial-gradient(ellipse, #b69bd8 0 1px, transparent 2.4px),
+    radial-gradient(circle, #e8d77c 0 .9px, transparent 2px);
+  background-size: 97px 83px, 131px 109px, 67px 73px;
+}
+.arena-stage[data-terrain="14"]::before {
+  opacity: .68;
+  background-image:
+    linear-gradient(180deg, #b5d88a24, transparent 38%),
+    radial-gradient(ellipse at 4% 78%, #426c3f99 0 12%, transparent 29%),
+    radial-gradient(ellipse at 96% 74%, #527b4788 0 13%, transparent 30%),
+    linear-gradient(168deg, transparent 0 69%, #172c23aa 69.5% 83%, transparent 83.5%);
+}
+.arena-stage[data-terrain="14"]::after {
+  opacity: .14;
+  background-image:
+    radial-gradient(ellipse, #c4db8d 0 1.2px, transparent 2.8px),
+    radial-gradient(ellipse, #b49ad8 0 1px, transparent 2.5px);
+  background-size: 79px 71px, 113px 97px;
+  animation-duration: 34s;
+}
+
 @keyframes terrain-atmosphere {
   from { background-position: 0 0, 0 0; transform: translate3d(0, -2%, 0); }
   to { background-position: 0 180px, 0 0; transform: translate3d(1%, 2%, 0); }
