@@ -3,12 +3,12 @@ export const ELEMENTS = ["Néon", "Feu", "Glace", "Foudre", "Ténèbres"] as con
 export const TERRAINS = [
   "Cité néon", "Volcan", "Banquise", "Plaine orageuse", "Caverne obscure", "Océan",
   "Steppe", "Canyon", "Sanctuaire", "Clairière du dojo", "Cosmos", "Cratère",
-  "Sentier des sakuras", "Ruines du désert",
+  "Sentier des sakuras", "Ruines du désert", "Ruines végétales",
 ] as const;
 export const TERRAIN_COLORS = [
   "#4ff3ff", "#ff8a3c", "#9fe8ff", "#ffe14a", "#c79bff", "#3fa9ff",
   "#7dffb0", "#e0a85e", "#fff2a8", "#78c978", "#9a8cff", "#ff2a3a",
-  "#ffabc9", "#e4b976",
+  "#ffabc9", "#e4b976", "#8fbf72",
 ] as const;
 export const SEALS = [
   "Cercle magique",
